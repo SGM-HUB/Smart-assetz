@@ -1,0 +1,331 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Montserrat', 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Outfit', 'Montserrat', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --brand-purple-deep: #3E0A6E;
+    --brand-purple: #4A0D7A;
+    --brand-purple-vivid: #7C1FA2;
+    --brand-gold: #F5A800;
+    --brand-gold-soft: #FDE047;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  header, nav, button {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  @media (display-mode: standalone), (display-mode: window-controls-overlay) {
+    html, body {
+      overscroll-behavior: none;
+    }
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Luxury Frosted Glass Purple & Gold Surface Utilities */
+.sa-glass-panel {
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 18px 42px -16px rgba(24, 5, 48, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+}
+
+.dark .sa-glass-panel {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 5, 36, 0.56) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+
+.sa-glass-gold {
+  background: linear-gradient(145deg, rgba(255, 251, 235, 0.76) 0%, rgba(245, 235, 255, 0.72) 100%);
+  border: 1px solid rgba(245, 168, 0, 0.42);
+  box-shadow: 0 18px 42px -16px rgba(245, 168, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+}
+
+.dark .sa-glass-gold {
+  background: linear-gradient(145deg, rgba(88, 28, 135, 0.42) 0%, rgba(22, 6, 44, 0.58) 65%, rgba(245, 168, 0, 0.16) 100%);
+  border: 1px solid rgba(245, 168, 0, 0.38);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 36px rgba(245, 168, 0, 0.12), inset 0 1px 0 rgba(253, 224, 71, 0.25);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+
+.sa-glass-card-dark {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+
+/* Universal Transparent Frosted-Glass Surface System for App Pages (keeps text colors & solid CTAs sharp) */
+.sa-glass-app :is(section, article, form, aside, table, blockquote, div).bg-white {
+  background-color: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 14px 36px -16px rgba(24, 5, 48, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.sa-glass-app :is(section, article, div).bg-slate-50 {
+  background-color: rgba(255, 255, 255, 0.56);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+
+.sa-glass-app :is(input, select, textarea).bg-white {
+  background-color: rgba(255, 255, 255, 0.88);
+}
+
+.dark .sa-glass-app :is(section, article, form, aside, table, blockquote, div).dark\:bg-slate-900,
+.dark .sa-glass-app :is(section, article, form, aside, table, blockquote, div).dark\:bg-slate-950,
+.dark .sa-glass-app :is(section, article, form, aside, table, blockquote, div).dark\:bg-\[\#19082E\] {
+  background-color: rgba(16, 4, 34, 0.58);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border-color: rgba(255, 255, 255, 0.17);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.dark .sa-glass-app :is(input, select, textarea).dark\:bg-slate-950,
+.dark .sa-glass-app :is(input, select, textarea).dark\:bg-slate-900,
+.dark .sa-glass-app :is(input, select, textarea).dark\:bg-\[\#120524\] {
+  background-color: rgba(12, 3, 26, 0.72);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Official Google Sign-In Button Styles */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  box-sizing: border-box;
+  color: #0f172a;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  height: 44px;
+  letter-spacing: 0.15px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 16px;
+  position: relative;
+  text-align: center;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.dark .gsi-material-button {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.dark .gsi-material-button:hover:not(:disabled) {
+  background-color: #1e293b;
+  border-color: #475569;
+}
+
+.gsi-material-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.gsi-material-button-content-wrapper {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  height: 100%;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  gap: 10px;
+}
+
+.gsi-material-button-icon {
+  height: 20px;
+  min-width: 20px;
+  width: 20px;
+}
+
+@keyframes sa-indeterminate {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.sa-loading-bar {
+  animation: sa-indeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes sa-marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.sa-marquee {
+  animation: sa-marquee-scroll 58s linear infinite;
+}
+
+@keyframes sa-svg-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.4px);
+  }
+}
+
+@keyframes sa-svg-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes sa-svg-glow {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes sa-svg-pulse-ring {
+  0%, 100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.08);
+  }
+}
+
+.sa-svg-float {
+  animation: sa-svg-float 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sa-svg-sway {
+  animation: sa-svg-sway 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+}
+
+.sa-svg-glow {
+  animation: sa-svg-glow 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sa-svg-pulse-ring {
+  animation: sa-svg-pulse-ring 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes sa-kenburns {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.11) translate3d(-1.4%, -0.8%, 0);
+  }
+}
+
+@keyframes sa-kenburns-alt {
+  0% {
+    transform: scale(1.08) translate3d(-1.2%, 0.4%, 0);
+  }
+  100% {
+    transform: scale(1.01) translate3d(0.8%, -0.6%, 0);
+  }
+}
+
+.sa-kenburns {
+  animation: sa-kenburns 6.5s ease-out forwards;
+  will-change: transform;
+}
+
+.sa-kenburns-alt {
+  animation: sa-kenburns-alt 6.5s ease-out forwards;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-marquee,
+  .sa-loading-bar,
+  .sa-svg-float,
+  .sa-svg-sway,
+  .sa-svg-glow,
+  .sa-svg-pulse-ring,
+  .sa-kenburns,
+  .sa-kenburns-alt {
+    animation: none;
+  }
+}

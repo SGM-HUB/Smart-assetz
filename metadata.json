@@ -1,0 +1,6 @@
+{
+  "name": "SMART ASSETZ",
+  "description": "SMART ASSETZ by AYSMART INVESTMENT LIMITED — Nigeria's unified real estate and hospitality marketplace across Land, Properties, Student Hostels, Shortlets, and Hotels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

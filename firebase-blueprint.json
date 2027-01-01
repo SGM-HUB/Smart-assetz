@@ -1,0 +1,902 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted AYSMART Super Admin registry entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Canonical user & partner onboarding profile with immutable email/fullName and role-based routing metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "role": {
+          "type": "string",
+          "enum": ["ADMIN", "PARTNER", "TENANT", "LANDLORD", "AGENT", "SELLER", "STUDENT", "TRAVELLER"]
+        },
+        "partnerCategories": { "type": "array" },
+        "preferredPortalRole": { "type": "string", "maxLength": 64 },
+        "onboardingCompleted": { "type": "boolean" },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["UNVERIFIED", "PENDING_KYC", "VERIFIED", "REJECTED"]
+        },
+        "emailVerified": { "type": "boolean" },
+        "emailOtpVerified": { "type": "boolean" },
+        "authProvider": { "type": "string", "enum": ["password", "google", "apple"] },
+        "avatarUrl": { "type": "string", "maxLength": 450000 },
+        "twoFactorEnabled": { "type": "boolean" },
+        "biometricEnabled": { "type": "boolean" },
+        "biometricCredentialId": { "type": "string", "maxLength": 256 },
+        "bvn": { "type": "string", "maxLength": 11 },
+        "bvnVerified": { "type": "boolean" },
+        "subscriptionTier": { "type": "string", "enum": ["BASIC", "STANDARD", "PREMIUM"] },
+        "subscriptionStatus": { "type": "string", "enum": ["NONE", "ACTIVE", "EXPIRED"] },
+        "subscriptionReference": { "type": "string", "maxLength": 128 },
+        "subscriptionExpiresAt": { "type": "string", "maxLength": 64 },
+        "subscriptionGateway": { "type": "string", "enum": ["Paystack", "Flutterwave"] },
+        "city": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 240 },
+        "formattedAddress": { "type": "string", "maxLength": 280 },
+        "placeId": { "type": "string", "maxLength": 160 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "uid",
+        "email",
+        "fullName",
+        "role",
+        "verificationStatus",
+        "emailVerified",
+        "emailOtpVerified",
+        "onboardingCompleted",
+        "updatedAt"
+      ]
+    },
+    "EmailOtp": {
+      "title": "EmailOtp",
+      "description": "Server-only hashed 6-digit email OTP verification challenges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "otpHash": { "type": "string", "maxLength": 128 },
+        "expiresAtMs": { "type": "number" },
+        "lastSentAtMs": { "type": "number" },
+        "attempts": { "type": "number" }
+      },
+      "required": ["uid", "email", "otpHash", "expiresAtMs", "attempts"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Owner-isolated user PII and notification preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "intent": {
+          "type": "string",
+          "enum": ["Buyer/Tenant", "Student", "Traveller", "Landlord / Landlady", "Agent", "Seller", "Shortlet Host", "Hotel Admin"]
+        },
+        "savedIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["uid", "name", "intent", "updatedAt"]
+    },
+    "Listing": {
+      "title": "Listing",
+      "description": "Verified or pending real estate or hospitality listing across Nigeria, prioritizing Shortlets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "sector": { "type": "string", "enum": ["land", "properties", "hostels", "shortlets", "hotels"] },
+        "category": { "type": "string", "enum": ["LAND", "PROPERTY", "HOSTEL", "SHORTLET", "HOTEL"] },
+        "status": { "type": "string", "enum": ["PENDING_REVIEW", "APPROVED", "REJECTED"] },
+        "price": { "type": "number" },
+        "priceUnit": { "type": "string", "maxLength": 80 },
+        "nightlyRate": { "type": "number" },
+        "cautionDeposit": { "type": "number" },
+        "maxGuests": { "type": "number" },
+        "amenities": { "type": "array" },
+        "bookedDateRanges": { "type": "array" },
+        "description": { "type": "string", "maxLength": 3000 },
+        "verificationStatus": { "type": "string", "enum": ["verified", "pending", "unverified"] },
+        "verificationNote": { "type": "string", "maxLength": 500 },
+        "images": { "type": "array" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "sector",
+        "price",
+        "priceUnit",
+        "description",
+        "location",
+        "verificationStatus",
+        "images",
+        "createdAt",
+        "partner",
+        "updatedAt"
+      ]
+    },
+    "VerificationDocument": {
+      "title": "VerificationDocument",
+      "description": "Submitted title, CAC, or compliance document queued for Super Admin audit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 200 },
+        "partnerId": { "type": "string", "maxLength": 128 },
+        "partnerName": { "type": "string", "maxLength": 160 },
+        "sector": { "type": "string", "enum": ["land", "properties", "hostels", "shortlets", "hotels"] },
+        "documentType": { "type": "string", "maxLength": 60 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileSizeLabel": { "type": "string", "maxLength": 40 },
+        "referenceCode": { "type": "string", "maxLength": 80 },
+        "uploadedAt": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Pending Review", "Approved", "Rejected"] },
+        "reviewerNote": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "listingId",
+        "listingTitle",
+        "partnerId",
+        "partnerName",
+        "sector",
+        "documentType",
+        "fileName",
+        "fileSizeLabel",
+        "referenceCode",
+        "uploadedAt",
+        "status",
+        "updatedAt"
+      ]
+    },
+    "ListingImageSubmission": {
+      "title": "ListingImageSubmission",
+      "description": "Uploaded listing photo queued for admin verification before going live.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 200 },
+        "sector": { "type": "string", "enum": ["land", "properties", "hostels", "shortlets", "hotels"] },
+        "partnerId": { "type": "string", "maxLength": 128 },
+        "partnerName": { "type": "string", "maxLength": 160 },
+        "imageUrl": { "type": "string", "maxLength": 450000 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "categoryTag": {
+          "type": "string",
+          "enum": [
+            "Exterior / Facade",
+            "Interior / Room",
+            "Land Boundary & Survey",
+            "Amenities & Utilities",
+            "Document Snapshot"
+          ]
+        },
+        "caption": { "type": "string", "maxLength": 300 },
+        "uploadedAt": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Pending Admin Verification", "Approved", "Rejected"] },
+        "reviewerNote": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "listingId",
+        "listingTitle",
+        "sector",
+        "partnerId",
+        "partnerName",
+        "imageUrl",
+        "fileName",
+        "categoryTag",
+        "caption",
+        "uploadedAt",
+        "status",
+        "updatedAt"
+      ]
+    },
+    "PartnerProfile": {
+      "title": "PartnerProfile",
+      "description": "Partner onboarding, KYC, and Paystack/Flutterwave NUBAN settlement profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "maxLength": 160 },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "cacNumber": { "type": "string", "maxLength": 40 },
+        "nubanAccount": { "type": "string", "maxLength": 20 },
+        "bankCode": { "type": "string", "maxLength": 16 },
+        "bankName": { "type": "string", "maxLength": 80 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "kycStatus": { "type": "string", "enum": ["Verified", "In Review", "Unverified"] },
+        "subaccountStatus": { "type": "string", "enum": ["Active", "Pending KYC", "Suspended"] },
+        "subscriptionTier": { "type": "string", "enum": ["BASIC", "STANDARD", "PREMIUM"] },
+        "city": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 240 },
+        "formattedAddress": { "type": "string", "maxLength": 280 },
+        "placeId": { "type": "string", "maxLength": 160 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "businessName",
+        "contactName",
+        "email",
+        "phone",
+        "cacNumber",
+        "nubanAccount",
+        "bankCode",
+        "bankName",
+        "accountName",
+        "kycStatus",
+        "subaccountStatus",
+        "subscriptionTier",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Booking or reservation tied to an APPROVED listing with escrow status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guestUid": { "type": "string", "maxLength": 128 },
+        "hostId": { "type": "string", "maxLength": 128 },
+        "reference": { "type": "string", "maxLength": 64 },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 200 },
+        "sector": { "type": "string", "enum": ["land", "properties", "hostels", "shortlets", "hotels"] },
+        "category": { "type": "string", "enum": ["LAND", "PROPERTY", "HOSTEL", "SHORTLET", "HOTEL"] },
+        "totalAmount": { "type": "number" },
+        "paymentReference": { "type": "string", "maxLength": 128 },
+        "paymentVerified": { "type": "boolean" },
+        "paymentChannel": { "type": "string", "maxLength": 40 },
+        "payoutStatus": { "type": "string", "enum": ["ESCROW_HELD", "SETTLED", "REFUNDED"] },
+        "status": { "type": "string", "enum": ["Confirmed", "Pending Inspection", "Cancelled"] },
+        "durationUnit": { "type": "string", "enum": ["night", "week", "month", "year"] },
+        "durationCount": { "type": "number" },
+        "keyHandedOver": { "type": "boolean" },
+        "keyHandedOverAt": { "type": "string", "maxLength": 64 },
+        "stayCountdownStartedAt": { "type": "string", "maxLength": 64 },
+        "stayEndsAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "reference",
+        "listingId",
+        "listingTitle",
+        "sector",
+        "totalAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityEvent": {
+      "title": "ActivityEvent",
+      "description": "Privacy-safe live marketplace activity feed item for purchases, rentals, check-ins, and check-outs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorFirstName": { "type": "string", "maxLength": 40 },
+        "actionLabel": { "type": "string", "maxLength": 80 },
+        "assetTitle": { "type": "string", "maxLength": 180 },
+        "city": { "type": "string", "maxLength": 60 },
+        "sector": { "type": "string", "enum": ["land", "properties", "hostels", "shortlets", "hotels"] },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "land_purchase",
+            "property_rental",
+            "shortlet_booking",
+            "hotel_booking",
+            "hostel_booking",
+            "check_in",
+            "check_out",
+            "user_signup",
+            "onboarding_completed",
+            "partner_joined",
+            "referral_coins_earned",
+            "admin_broadcast",
+            "promo_advert"
+          ]
+        },
+        "targetPath": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "actorFirstName",
+        "actionLabel",
+        "assetTitle",
+        "city",
+        "sector",
+        "eventType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FcmToken": {
+      "title": "FcmToken",
+      "description": "Registered Firebase Cloud Messaging web push device token scoped to its owner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "token": { "type": "string", "maxLength": 512 },
+        "platform": { "type": "string", "enum": ["web", "android", "ios"] },
+        "topics": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "ownerId", "token", "platform", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Push & in-app notification for listing updates, booking confirmations, and partner enquiries.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": {
+          "type": "string",
+          "enum": ["listing_update", "booking_confirmation", "partner_enquiry"]
+        },
+        "title": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 500 },
+        "link": { "type": "string", "maxLength": 200 },
+        "listingId": { "type": "string", "maxLength": 128 },
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "recipientUid", "ownerId", "category", "title", "body", "read", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Direct buyer-to-partner conversation thread anchored to a specific listing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 200 },
+        "listingImage": { "type": "string", "maxLength": 450000 },
+        "sector": { "type": "string", "enum": ["land", "properties", "hostels", "shortlets", "hotels"] },
+        "city": { "type": "string", "maxLength": 60 },
+        "buyerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerName": { "type": "string", "maxLength": 120 },
+        "partnerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerName": { "type": "string", "maxLength": 160 },
+        "partnerCompany": { "type": "string", "maxLength": 160 },
+        "lastMessageText": { "type": "string", "maxLength": 500 },
+        "lastMessageAt": { "type": "string", "maxLength": 64 },
+        "lastSenderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerUnreadCount": { "type": "number" },
+        "partnerUnreadCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "archived"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "listingId",
+        "listingTitle",
+        "sector",
+        "city",
+        "buyerUid",
+        "buyerName",
+        "partnerUid",
+        "partnerName",
+        "partnerCompany",
+        "lastMessageText",
+        "lastMessageAt",
+        "lastSenderUid",
+        "buyerUnreadCount",
+        "partnerUnreadCount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Immutable real-time chat message inside a buyer-to-partner thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "threadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["buyer", "partner", "admin"] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "kind": { "type": "string", "enum": ["text", "inspection_ping", "offer_note"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "threadId",
+        "senderUid",
+        "senderName",
+        "senderRole",
+        "body",
+        "kind",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromoBoostRequest": {
+      "title": "PromoBoostRequest",
+      "description": "Partner self-serve listing boost request for the live scrolling ribbon, subject to Super Admin approval.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerName": { "type": "string", "maxLength": 160 },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 200 },
+        "sector": { "type": "string", "enum": ["land", "properties", "hostels", "shortlets", "hotels"] },
+        "city": { "type": "string", "maxLength": 60 },
+        "headline": { "type": "string", "minLength": 4, "maxLength": 110 },
+        "badgeLabel": { "type": "string", "enum": ["FEATURED AD", "HOT DEAL", "VERIFIED LAUNCH", "PRICE DROP"] },
+        "durationDays": { "type": "number" },
+        "budgetNaira": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending Admin Approval", "Approved & Live", "Rejected", "Expired"] },
+        "reviewerNote": { "type": "string", "maxLength": 400 },
+        "startsAt": { "type": "string", "maxLength": 64 },
+        "expiresAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "partnerName",
+        "listingId",
+        "listingTitle",
+        "sector",
+        "city",
+        "headline",
+        "badgeLabel",
+        "durationDays",
+        "budgetNaira",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inspection": {
+      "title": "Inspection",
+      "description": "Scheduled physical or virtual inspection appointment for a verified property or hotel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "maxLength": 64 },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 200 },
+        "sector": { "type": "string", "enum": ["land", "properties", "hostels", "shortlets", "hotels"] },
+        "city": { "type": "string", "maxLength": 60 },
+        "listingAddress": { "type": "string", "maxLength": 240 },
+        "inspectionMode": { "type": "string", "enum": ["physical", "virtual"] },
+        "virtualPlatform": { "type": "string", "enum": ["Google Meet", "WhatsApp Video", "Zoom"] },
+        "meetingLink": { "type": "string", "maxLength": 280 },
+        "preferredDate": { "type": "string", "maxLength": 16 },
+        "preferredTime": { "type": "string", "maxLength": 16 },
+        "visitorName": { "type": "string", "maxLength": 120 },
+        "visitorPhone": { "type": "string", "maxLength": 40 },
+        "visitorEmail": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Scheduled", "Completed", "Cancelled"] },
+        "calendarEventId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "listingId",
+        "listingTitle",
+        "sector",
+        "city",
+        "inspectionMode",
+        "preferredDate",
+        "preferredTime",
+        "visitorName",
+        "visitorPhone",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Property or land acquisition offer submitted by a buyer and reviewed by the listing owner or partner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 200 },
+        "offeredAmount": { "type": "number" },
+        "askingAmount": { "type": "number" },
+        "counterAmount": { "type": "number" },
+        "paymentTerms": { "type": "string", "enum": ["Outright Payment", "3-Month Installment", "6-Month Milestone"] },
+        "buyerName": { "type": "string", "maxLength": 120 },
+        "buyerPhone": { "type": "string", "maxLength": 40 },
+        "buyerEmail": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["Submitted", "Under Review", "Accepted", "Countered", "Declined"] },
+        "partnerNote": { "type": "string", "maxLength": 500 },
+        "docUrl": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "listingId",
+        "listingTitle",
+        "offeredAmount",
+        "askingAmount",
+        "paymentTerms",
+        "buyerName",
+        "buyerPhone",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WalletAccount": {
+      "title": "WalletAccount",
+      "description": "Personal Smart Coins and reward wallet balance with deterministic referral code for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referralCode": { "type": "string", "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "coinsBalance": { "type": "number", "minimum": 0 },
+        "pendingCoins": { "type": "number", "minimum": 0 },
+        "totalCoinsEarned": { "type": "number", "minimum": 0 },
+        "totalCoinsSpent": { "type": "number", "minimum": 0 },
+        "balanceNaira": { "type": "number", "minimum": 0 },
+        "pendingRewardsNaira": { "type": "number", "minimum": 0 },
+        "totalEarnedNaira": { "type": "number", "minimum": 0 },
+        "totalSpentNaira": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "enum": ["NGN", "COINS"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["uid", "referralCode", "balanceNaira", "pendingRewardsNaira", "totalEarnedNaira", "totalSpentNaira", "currency", "updatedAt"]
+    },
+    "ReferralCodeMap": {
+      "title": "ReferralCodeMap",
+      "description": "PII-isolated exact-lookup document mapping a referral code to its owner UID.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerFirstName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["code", "ownerUid", "ownerFirstName", "createdAt", "updatedAt"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "One-time referral attribution record keyed by referee UID.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referrerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "refereeUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "refereeFirstName": { "type": "string", "maxLength": 60 },
+        "referralCode": { "type": "string", "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["PENDING_VERIFICATION", "QUALIFIED", "CREDITED", "REJECTED"] },
+        "rewardMode": { "type": "string", "enum": ["COINS", "NGN_VTU"] },
+        "referrerRewardCoins": { "type": "number", "minimum": 0 },
+        "refereeBonusCoins": { "type": "number", "minimum": 0 },
+        "referrerRewardNaira": { "type": "number", "minimum": 0 },
+        "refereeBonusNaira": { "type": "number", "minimum": 0 },
+        "triggerEvent": { "type": "string", "enum": ["EMAIL_VERIFIED", "FIRST_VERIFIED_BOOKING"] },
+        "creditedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "referrerUid", "refereeUid", "refereeFirstName", "referralCode", "status", "referrerRewardNaira", "refereeBonusNaira", "triggerEvent", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable Smart Coins and reward wallet transaction ledger record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["referral_reward", "welcome_bonus", "coin_referral_reward", "coin_welcome_bonus", "coin_admin_adjustment", "airtime_purchase", "data_purchase", "refund", "admin_adjustment"] },
+        "direction": { "type": "string", "enum": ["credit", "debit"] },
+        "currencyUnit": { "type": "string", "enum": ["COINS", "NGN"] },
+        "coinsAmount": { "type": "number", "minimum": 0 },
+        "coinsBalanceAfter": { "type": "number", "minimum": 0 },
+        "amountNaira": { "type": "number", "minimum": 0 },
+        "balanceAfterNaira": { "type": "number", "minimum": 0 },
+        "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "FAILED", "REVERSED"] },
+        "reference": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "network": { "type": "string", "enum": ["MTN", "AIRTEL", "GLO", "9MOBILE"] },
+        "phoneNumber": { "type": "string", "maxLength": 24 },
+        "planCode": { "type": "string", "maxLength": 80 },
+        "referralId": { "type": "string", "maxLength": 128 },
+        "providerResponse": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "ownerId", "type", "direction", "amountNaira", "balanceAfterNaira", "status", "reference", "title", "description", "createdAt", "updatedAt"]
+    },
+    "ReferralConfig": {
+      "title": "ReferralConfig",
+      "description": "Admin-managed Smart Coins and referral program settings.",
+      "type": "object",
+      "properties": {
+        "rewardMode": { "type": "string", "enum": ["COINS", "NGN_VTU"] },
+        "referrerRewardCoins": { "type": "number", "minimum": 0 },
+        "refereeBonusCoins": { "type": "number", "minimum": 0 },
+        "coinToNairaRate": { "type": "number", "minimum": 0 },
+        "referrerRewardNaira": { "type": "number", "minimum": 0 },
+        "refereeBonusNaira": { "type": "number", "minimum": 0 },
+        "triggerEvent": { "type": "string", "enum": ["EMAIL_VERIFIED", "FIRST_VERIFIED_BOOKING"] },
+        "programEnabled": { "type": "boolean" },
+        "minAirtimeNaira": { "type": "number", "minimum": 50 },
+        "maxAirtimeNaira": { "type": "number", "maximum": 100000 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["referrerRewardNaira", "refereeBonusNaira", "triggerEvent", "programEnabled", "minAirtimeNaira", "maxAirtimeNaira", "updatedAt"]
+    },
+    "TenancyLease": {
+      "title": "TenancyLease",
+      "description": "Active annual tenancy lease managed between Landlord and Tenant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "landlordUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 60 },
+        "neighbourhood": { "type": "string", "maxLength": 120 },
+        "tenantName": { "type": "string", "maxLength": 120 },
+        "tenantPhone": { "type": "string", "maxLength": 40 },
+        "landlordName": { "type": "string", "maxLength": 120 },
+        "annualRent": { "type": "number", "minimum": 0 },
+        "cautionDeposit": { "type": "number", "minimum": 0 },
+        "serviceCharge": { "type": "number", "minimum": 0 },
+        "nextDueDate": { "type": "string", "maxLength": 32 },
+        "leaseEndDate": { "type": "string", "maxLength": 32 },
+        "paymentStatus": { "type": "string", "enum": ["Paid", "Due Soon", "Overdue"] },
+        "renewalStatus": { "type": "string", "enum": ["Active", "Renewal Requested", "Notice Given"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "ownerId", "listingId", "listingTitle", "city", "neighbourhood", "tenantName", "tenantPhone", "landlordName", "annualRent", "cautionDeposit", "serviceCharge", "nextDueDate", "leaseEndDate", "paymentStatus", "renewalStatus", "updatedAt"]
+    },
+    "MaintenanceTicket": {
+      "title": "MaintenanceTicket",
+      "description": "Facility maintenance ticket logged by a tenant or landlord on a managed lease.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 200 },
+        "reportedBy": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Plumbing", "Electrical & Solar", "Security & Gate", "Structural", "Water Supply"] },
+        "issueTitle": { "type": "string", "maxLength": 240 },
+        "priority": { "type": "string", "enum": ["Routine", "Urgent"] },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Resolved"] },
+        "estimatedCostNaira": { "type": "number", "minimum": 0 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "ownerId", "listingId", "listingTitle", "reportedBy", "category", "issueTitle", "priority", "status", "estimatedCostNaira", "createdAt", "updatedAt"]
+    },
+    "AgentLead": {
+      "title": "AgentLead",
+      "description": "Real estate agent closing pipeline lead tied to an active listing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "clientPhone": { "type": "string", "maxLength": 40 },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 200 },
+        "sector": { "type": "string", "enum": ["land", "properties", "hostels", "shortlets", "hotels"] },
+        "city": { "type": "string", "maxLength": 60 },
+        "dealType": { "type": "string", "enum": ["Land Acquisition", "Property Sale", "Annual Lease", "Hostel Bulk"] },
+        "dealValue": { "type": "number", "minimum": 0 },
+        "commissionPct": { "type": "number", "minimum": 0 },
+        "stage": { "type": "string", "enum": ["Inspection Scheduled", "Offer / Negotiation", "Escrow / Closing", "Settled"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "ownerId", "clientName", "clientPhone", "listingId", "listingTitle", "sector", "city", "dealType", "dealValue", "commissionPct", "stage", "createdAt", "updatedAt"]
+    },
+    "SmartRideBooking": {
+      "title": "SmartRideBooking",
+      "description": "Chauffeur, airport, or campus shuttle dispatch booking created via Smart Ride.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "maxLength": 64 },
+        "passengerName": { "type": "string", "maxLength": 120 },
+        "passengerPhone": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 60 },
+        "pickupAddress": { "type": "string", "maxLength": 240 },
+        "dropoffDestination": { "type": "string", "maxLength": 240 },
+        "vehicleClass": { "type": "string", "enum": ["Economy Sedan", "Executive SUV", "Airport Shuttle", "Campus Shuttle"] },
+        "pickupDate": { "type": "string", "maxLength": 16 },
+        "pickupTime": { "type": "string", "maxLength": 16 },
+        "estimatedFareNaira": { "type": "number", "minimum": 0 },
+        "status": { "type": "string", "enum": ["Requested", "Driver Assigned", "Completed", "Cancelled"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "ownerId", "reference", "passengerName", "passengerPhone", "city", "pickupAddress", "dropoffDestination", "vehicleClass", "pickupDate", "pickupTime", "estimatedFareNaira", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted AYSMART Super Admin UIDs."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Canonical user account profile, partner categories, KYC status, and email verification state."
+    },
+    "/email_otps/{uid}": {
+      "schema": { "$ref": "#/entities/EmailOtp" },
+      "description": "Server-only hashed 6-digit email OTP verification records."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "User-owned private profile and notification settings."
+    },
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/Listing" },
+      "description": "Marketplace and Partner Workspace property listings across all 5 sectors."
+    },
+    "/verificationDocs/{docId}": {
+      "schema": { "$ref": "#/entities/VerificationDocument" },
+      "description": "Submitted title deeds, CAC certificates, and compliance dossiers."
+    },
+    "/imageSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/ListingImageSubmission" },
+      "description": "Uploaded listing images queued for admin verification before going live."
+    },
+    "/partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/PartnerProfile" },
+      "description": "Partner KYC and Paystack/Flutterwave NUBAN settlement records."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer bookings and shortlet/hostel reservations."
+    },
+    "/activityFeed/{eventId}": {
+      "schema": { "$ref": "#/entities/ActivityEvent" },
+      "description": "Privacy-safe real-time marketplace ticker events."
+    },
+    "/fcmTokens/{tokenDocId}": {
+      "schema": { "$ref": "#/entities/FcmToken" },
+      "description": "Owner-scoped Firebase Cloud Messaging push tokens."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User-scoped notifications for listing updates, booking confirmations, and partner enquiries."
+    },
+    "/chatThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Participant-isolated buyer-to-partner chat threads tied to marketplace listings."
+    },
+    "/chatThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Immutable real-time chat messages within a participant-verified chat thread."
+    },
+    "/promoBoosts/{boostId}": {
+      "schema": { "$ref": "#/entities/PromoBoostRequest" },
+      "description": "Partner self-serve ribbon advert boost requests moderated by Super Admin."
+    },
+    "/inspections/{inspectionId}": {
+      "schema": { "$ref": "#/entities/Inspection" },
+      "description": "Physical and virtual inspection appointments scheduled on verified properties and hotels."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/Offer" },
+      "description": "Buyer acquisition offers and partner counter-offer workflow records."
+    },
+    "/wallets/{uid}": {
+      "schema": { "$ref": "#/entities/WalletAccount" },
+      "description": "Server-authoritative personal reward wallet balances and deterministic referral code per user."
+    },
+    "/referralCodes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCodeMap" },
+      "description": "PII-isolated exact-lookup index mapping a referral code to its owner UID (no public list)."
+    },
+    "/referrals/{refereeUid}": {
+      "schema": { "$ref": "#/entities/Referral" },
+      "description": "One-time referral attribution record keyed by referee UID to prevent duplicate claims."
+    },
+    "/walletTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Immutable server-authoritative ledger of referral credits, airtime/data debits, and refunds."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/ReferralConfig" },
+      "description": "Admin-managed platform settings including referral reward rates and airtime limits."
+    },
+    "/leases/{leaseId}": {
+      "schema": { "$ref": "#/entities/TenancyLease" },
+      "description": "Tenant and landlord annual tenancy lease records."
+    },
+    "/maintenanceTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/MaintenanceTicket" },
+      "description": "Property maintenance tickets linked to leases and listings."
+    },
+    "/agentLeads/{leadId}": {
+      "schema": { "$ref": "#/entities/AgentLead" },
+      "description": "Agent buyer/renter deal pipeline records."
+    },
+    "/smartRides/{rideId}": {
+      "schema": { "$ref": "#/entities/SmartRideBooking" },
+      "description": "User-scoped Smart Ride pickup and shuttle bookings."
+    }
+  }
+}
