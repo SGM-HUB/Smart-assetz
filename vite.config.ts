@@ -139,6 +139,7 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+          globIgnores: ['**/assets/aistudio/**'],
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,
@@ -189,18 +190,32 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const rootDir = import.meta.dirname || __dirname;
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          // Prune unused chat-upload attachments from dist/assets/aistudio so Cloudflare Pages
+          // stays well under the 25 MiB per-file limit and never publishes private chat screenshots.
+          const allowedAiStudioAssets = new Set([
+            'A500F4A4-FF84-4A8E-884D-6A0D29538C34_e064ba1a.jpeg',
+          ]);
+          const distAiStudioDir = path.resolve(distDir, 'assets/aistudio');
+          if (fs.existsSync(distAiStudioDir)) {
+            for (const entry of fs.readdirSync(distAiStudioDir)) {
+              if (!allowedAiStudioAssets.has(entry)) {
+                fs.rmSync(path.join(distAiStudioDir, entry), {recursive: true, force: true});
+              }
+            }
           }
         },
       },
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname || __dirname, '.'),
       },
     },
     optimizeDeps: {
