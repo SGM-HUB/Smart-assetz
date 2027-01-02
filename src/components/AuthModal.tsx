@@ -96,7 +96,9 @@ export const AuthModal: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [referralCodeInput, setReferralCodeInput] = useState(() => pendingReferralCode || '');
   const [showReferralInput, setShowReferralInput] = useState(() => Boolean(pendingReferralCode));
   const [rememberMe, setRememberMe] = useState(true);
@@ -204,6 +206,19 @@ export const AuthModal: React.FC = () => {
     }
   };
 
+  const passwordChecks = {
+    minLength: password.length >= 8,
+    hasUpper: /[A-Z]/.test(password),
+    hasLower: /[a-z]/.test(password),
+    hasNumber: /\d/.test(password),
+  };
+  const passwordValid =
+    passwordChecks.minLength &&
+    passwordChecks.hasUpper &&
+    passwordChecks.hasLower &&
+    passwordChecks.hasNumber;
+  const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
+
   const handleEmailSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -215,8 +230,16 @@ export const AuthModal: React.FC = () => {
       setErrorMsg('Enter a valid email address.');
       return;
     }
-    if (password.length < 8) {
+    if (!passwordChecks.minLength) {
       setErrorMsg('Password must be at least 8 characters.');
+      return;
+    }
+    if (!passwordChecks.hasUpper || !passwordChecks.hasLower || !passwordChecks.hasNumber) {
+      setErrorMsg('Password needs 1 uppercase letter, 1 lowercase letter, and 1 number (symbols are optional).');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrorMsg('Passwords do not match. Check both password fields.');
       return;
     }
 
@@ -414,12 +437,12 @@ export const AuthModal: React.FC = () => {
       <LiveCinematicBackdrop variant="immersive" positionClass="fixed inset-0 z-0" intervalMs={3400} />
 
       <div className="relative z-10 flex min-h-full items-center justify-center py-3 sm:py-6">
-        <div className="relative w-full max-w-[430px] max-h-[92dvh] overflow-y-auto rounded-[28px] border border-white/30 bg-white/14 p-6 sm:p-8 text-white shadow-[0_28px_90px_rgba(0,0,0,0.65)] backdrop-blur-2xl ring-1 ring-inset ring-white/20">
+        <div className="relative w-full max-w-[430px] max-h-[92dvh] overflow-y-auto rounded-[28px] border border-white/45 bg-black/26 p-6 sm:p-8 text-white shadow-[0_24px_70px_rgba(0,0,0,0.48)] ring-1 ring-inset ring-white/25">
           <button
             type="button"
             onClick={closeAuthModal}
             aria-label="Close sign in modal"
-            className="absolute top-4 right-4 z-10 rounded-full border border-white/20 bg-black/25 p-2 text-white/80 backdrop-blur-md transition-colors hover:bg-white/20 hover:text-white"
+            className="absolute top-4 right-4 z-10 rounded-full border border-white/35 bg-black/35 p-2 text-white/90 transition-colors hover:bg-black/55 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
@@ -461,17 +484,17 @@ export const AuthModal: React.FC = () => {
           {/* MANDATORY EMAIL VERIFICATION OR 2FA GATE */}
           {needsVerificationOr2fa ? (
             <div className="mt-6 space-y-4">
-              <div className="rounded-2xl border border-[#F5A800]/40 bg-black/35 p-3.5 text-xs text-amber-100 backdrop-blur-md">
+              <div className="rounded-2xl border border-[#F5A800]/50 bg-black/48 p-3.5 text-xs text-amber-100">
                 <div className="flex items-start gap-2.5">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#FDE047]" />
                   <div>
                     <p className="font-bold text-[#FDE047]">
                       {pending2fa ? '2FA Sign-In Challenge' : 'Verification Required'}
                     </p>
-                    <p className="mt-1 leading-relaxed text-white/90">
+                    <p className="mt-1 leading-relaxed text-white/95">
                       Enter the 6-digit code or open the link sent to <span className="font-semibold text-white">{user.email}</span>.
                     </p>
-                    {otpHint && <p className="mt-1.5 text-white/85">{otpHint}</p>}
+                    {otpHint && <p className="mt-1.5 text-white/90">{otpHint}</p>}
                   </div>
                 </div>
               </div>
@@ -484,9 +507,9 @@ export const AuthModal: React.FC = () => {
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="000000"
-                  className="w-full rounded-xl border border-white/25 bg-black/35 px-4 py-3 text-center font-mono text-xl font-bold tracking-[0.4em] text-white placeholder:text-white/45 backdrop-blur-md focus:border-[#FDE047] focus:outline-none"
+                  className="w-full rounded-xl border border-white/40 bg-black/45 px-4 py-3 text-center font-mono text-xl font-bold tracking-[0.4em] text-white placeholder:text-white/55 focus:border-[#FDE047] focus:bg-black/60 focus:outline-none"
                 />
-                {errorMsg && <p className="text-center text-xs font-medium text-rose-300">{errorMsg}</p>}
+                {errorMsg && <p className="text-center text-xs font-semibold text-rose-200">{errorMsg}</p>}
                 <button
                   type="submit"
                   disabled={isBusy || otpCode.length !== 6}
@@ -503,7 +526,7 @@ export const AuthModal: React.FC = () => {
                     type="button"
                     onClick={handleCheckEmailLinkStatus}
                     disabled={isBusy}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/20 px-3 py-2.5 text-xs font-semibold text-emerald-200 backdrop-blur-md hover:bg-emerald-500/30"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-950/60 px-3 py-2.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-900/75"
                   >
                     <MailCheck className="h-4 w-4" />
                     <span>Check Email Link</span>
@@ -513,7 +536,7 @@ export const AuthModal: React.FC = () => {
                   type="button"
                   onClick={handleResendOtp}
                   disabled={isBusy || cooldownSec > 0}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/12 px-3 py-2.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/22 disabled:opacity-50 ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/35 bg-black/42 px-3 py-2.5 text-xs font-semibold text-white hover:bg-black/60 disabled:opacity-50 ${
                     pending2fa ? 'sm:col-span-2' : ''
                   }`}
                 >
@@ -522,11 +545,11 @@ export const AuthModal: React.FC = () => {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between border-t border-white/15 pt-3">
+              <div className="flex items-center justify-between border-t border-white/25 pt-3">
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-rose-300"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-rose-300"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Switch account
@@ -535,7 +558,7 @@ export const AuthModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={closeAuthModal}
-                    className="text-xs font-semibold text-white/80 hover:text-white"
+                    className="text-xs font-semibold text-white/90 hover:text-white"
                   >
                     Browse first
                   </button>
@@ -545,13 +568,13 @@ export const AuthModal: React.FC = () => {
           ) : user.isAuthenticated ? (
             /* SIGNED IN SESSION VIEW */
             <div className="mt-6 space-y-4">
-              <div className="rounded-2xl border border-emerald-400/35 bg-black/35 p-4 backdrop-blur-md">
+              <div className="rounded-2xl border border-emerald-400/45 bg-black/48 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-white truncate">
                       {user.fullName}
                     </p>
-                    <p className="text-xs text-white/80 truncate">
+                    <p className="text-xs text-white/85 truncate">
                       {user.email}
                     </p>
                     <p className="mt-1 text-[11px] font-semibold text-[#FDE047]">
@@ -573,7 +596,7 @@ export const AuthModal: React.FC = () => {
                       closeAuthModal();
                       navigate('/admin');
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F5A800]/50 bg-[#F5A800]/20 px-4 py-2.5 text-xs font-bold text-[#FDE047] backdrop-blur-md hover:bg-[#F5A800]/30"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F5A800]/60 bg-black/45 px-4 py-2.5 text-xs font-bold text-[#FDE047] hover:bg-black/65"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
                     <span>Open Admin Portal</span>
@@ -585,7 +608,7 @@ export const AuthModal: React.FC = () => {
                       closeAuthModal();
                       navigate('/account?tab=profile');
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/12 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/22"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/35 bg-black/42 px-4 py-2.5 text-xs font-semibold text-white hover:bg-black/60"
                   >
                     <KeyRound className="h-3.5 w-3.5" />
                     <span>Profile &amp; KYC</span>
@@ -595,7 +618,7 @@ export const AuthModal: React.FC = () => {
                   type="button"
                   onClick={handleSignOut}
                   disabled={isBusy}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-200 backdrop-blur-md hover:bg-rose-500/25"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/50 bg-rose-950/55 px-4 py-2.5 text-xs font-semibold text-rose-100 hover:bg-rose-900/70"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>Sign Out</span>
@@ -605,17 +628,17 @@ export const AuthModal: React.FC = () => {
               <button
                 type="button"
                 onClick={closeAuthModal}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-[#3E0A6E]/85 px-4 py-3 text-sm font-bold text-white shadow-lg backdrop-blur-xl transition-colors hover:bg-[#5B21B6]"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-[#3E0A6E]/90 px-4 py-3 text-sm font-bold text-white shadow-lg transition-colors hover:bg-[#5B21B6]"
               >
                 Continue
                 <ArrowRight className="h-4 w-4 text-[#FDE047]" />
               </button>
             </div>
           ) : (
-            /* TRANSPARENT FROSTED-GLASS SIGN UP / SIGN IN */
-            <div className="mt-6">
+            /* CRYSTAL-CLEAR TRANSPARENT GLASS SIGN UP / SIGN IN */
+            <div className="mt-5">
               {biometricReady && rememberedAccount && (
-                <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-white/25 bg-black/35 p-3 backdrop-blur-md">
+                <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-white/35 bg-black/45 p-3">
                   <div className="min-w-0">
                     <p className="truncate text-xs font-bold text-white">
                       {rememberedAccount.fullName}
@@ -645,13 +668,12 @@ export const AuthModal: React.FC = () => {
 
               {authTab !== 'reset' && (
                 <>
-                  {/* Horizontal Social Row: Wide Google + Compact Apple + Compact Facebook */}
                   <div className="flex items-center gap-2.5">
                     <button
                       type="button"
                       onClick={handleGoogleSignIn}
                       disabled={isBusy}
-                      className="flex h-12 flex-1 items-center justify-center gap-2.5 rounded-xl border border-white/30 bg-white/95 px-3.5 text-sm font-semibold text-slate-900 shadow-md transition-colors hover:bg-white disabled:opacity-60 whitespace-nowrap"
+                      className="flex h-12 flex-1 items-center justify-center gap-2.5 rounded-xl border border-white/40 bg-white/95 px-3.5 text-sm font-semibold text-slate-900 shadow-md transition-colors hover:bg-white disabled:opacity-60 whitespace-nowrap"
                     >
                       <svg viewBox="0 0 48 48" className="h-5 w-5 shrink-0">
                         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
@@ -674,7 +696,7 @@ export const AuthModal: React.FC = () => {
                       disabled={isBusy}
                       aria-label="Continue with Apple"
                       title="Continue with Apple"
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-white/20 disabled:opacity-60"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-black/40 text-white transition-colors hover:bg-black/60 disabled:opacity-60"
                     >
                       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
                         <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
@@ -687,7 +709,7 @@ export const AuthModal: React.FC = () => {
                       disabled={isBusy}
                       aria-label="Continue with Facebook"
                       title="Continue with Facebook"
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-black/35 backdrop-blur-md transition-colors hover:bg-white/20 disabled:opacity-60"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-black/40 transition-colors hover:bg-black/60 disabled:opacity-60"
                     >
                       <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
                         <circle cx="12" cy="12" r="11" fill="#1877F2" />
@@ -700,14 +722,14 @@ export const AuthModal: React.FC = () => {
                   </div>
 
                   {/* Subtle Centered Divider */}
-                  <div className="my-5 flex items-center gap-3">
-                    <div className="h-px flex-1 bg-white/20" />
-                    <span className="text-xs font-medium text-white/80">
+                  <div className="my-4 flex items-center gap-3">
+                    <div className="h-px flex-1 bg-white/30" />
+                    <span className="text-xs font-semibold text-white drop-shadow-xs">
                       {authTab === 'signup'
                         ? 'Or, sign up with your email & password'
                         : 'Or, sign in with your email & password'}
                     </span>
-                    <div className="h-px flex-1 bg-white/20" />
+                    <div className="h-px flex-1 bg-white/30" />
                   </div>
                 </>
               )}
@@ -721,18 +743,18 @@ export const AuthModal: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Email address"
-                    className="w-full rounded-xl border border-white/25 bg-black/35 px-4 py-3 text-sm text-white placeholder:text-white/55 backdrop-blur-md focus:border-[#FDE047] focus:outline-none"
+                    className="w-full rounded-xl border border-white/40 bg-black/42 px-4 py-3 text-sm font-medium text-white placeholder:text-white/75 focus:border-[#FDE047] focus:bg-black/58 focus:outline-none"
                   />
                   {resetSentMsg && (
-                    <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/20 p-3 text-xs font-medium text-emerald-100 backdrop-blur-md">
+                    <div className="rounded-xl border border-emerald-400/50 bg-emerald-950/65 p-3 text-xs font-medium text-emerald-100">
                       {resetSentMsg}
                     </div>
                   )}
-                  {errorMsg && <p className="text-xs font-medium text-rose-300">{errorMsg}</p>}
+                  {errorMsg && <p className="text-xs font-semibold text-rose-200 drop-shadow-xs">{errorMsg}</p>}
                   <button
                     type="submit"
                     disabled={isBusy}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-4 py-3 text-sm font-bold text-white shadow-lg transition-all hover:brightness-110 disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-4 py-3 text-sm font-bold text-white shadow-lg transition-all hover:brightness-110 disabled:opacity-60"
                   >
                     <MailCheck className="h-4 w-4 text-[#FDE047]" />
                     <span>{isBusy ? 'Sending Link...' : 'Send Reset Link'}</span>
@@ -758,7 +780,7 @@ export const AuthModal: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Email"
-                    className="w-full rounded-xl border border-white/25 bg-black/35 px-4 py-3 text-sm text-white placeholder:text-white/55 backdrop-blur-md focus:border-[#FDE047] focus:outline-none"
+                    className="w-full rounded-xl border border-white/40 bg-black/42 px-4 py-3 text-sm font-medium text-white placeholder:text-white/75 focus:border-[#FDE047] focus:bg-black/58 focus:outline-none"
                   />
                   <div className="relative">
                     <input
@@ -768,25 +790,25 @@ export const AuthModal: React.FC = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Password"
-                      className="w-full rounded-xl border border-white/25 bg-black/35 px-4 py-3 pr-11 text-sm text-white placeholder:text-white/55 backdrop-blur-md focus:border-[#FDE047] focus:outline-none"
+                      className="w-full rounded-xl border border-white/40 bg-black/42 px-4 py-3 pr-11 text-sm font-medium text-white placeholder:text-white/75 focus:border-[#FDE047] focus:bg-black/58 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute inset-y-0 right-0 flex items-center px-3.5 text-white/65 hover:text-white"
+                      className="absolute inset-y-0 right-0 flex items-center px-3.5 text-white/80 hover:text-white"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
 
                   <div className="flex items-center justify-between pt-0.5 text-xs">
-                    <label className="flex items-center gap-2 text-white/85 cursor-pointer">
+                    <label className="flex items-center gap-2 font-medium text-white cursor-pointer drop-shadow-xs">
                       <input
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="h-3.5 w-3.5 rounded border-white/30 text-[#5B21B6]"
+                        className="h-3.5 w-3.5 rounded border-white/40 text-[#5B21B6]"
                       />
                       <span>Remember me</span>
                     </label>
@@ -797,13 +819,13 @@ export const AuthModal: React.FC = () => {
                         setErrorMsg('');
                         setResetSentMsg('');
                       }}
-                      className="font-semibold text-[#FDE047] hover:underline"
+                      className="font-semibold text-[#FDE047] hover:underline drop-shadow-xs"
                     >
                       Forgot password?
                     </button>
                   </div>
 
-                  {errorMsg && <p className="text-xs font-medium text-rose-300">{errorMsg}</p>}
+                  {errorMsg && <p className="text-xs font-semibold text-rose-200 drop-shadow-xs">{errorMsg}</p>}
 
                   <button
                     type="submit"
@@ -814,7 +836,7 @@ export const AuthModal: React.FC = () => {
                   </button>
                 </form>
               ) : (
-                <form onSubmit={handleEmailSignUp} className="space-y-3">
+                <form onSubmit={handleEmailSignUp} className="space-y-2.5">
                   <input
                     id="signup-fullname"
                     type="text"
@@ -822,7 +844,7 @@ export const AuthModal: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full rounded-xl border border-white/25 bg-black/35 px-4 py-3 text-sm text-white placeholder:text-white/55 backdrop-blur-md focus:border-[#FDE047] focus:outline-none"
+                    className="w-full rounded-xl border border-white/40 bg-black/42 px-4 py-3 text-sm font-medium text-white placeholder:text-white/75 focus:border-[#FDE047] focus:bg-black/58 focus:outline-none"
                   />
 
                   <input
@@ -832,9 +854,10 @@ export const AuthModal: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Email"
-                    className="w-full rounded-xl border border-white/25 bg-black/35 px-4 py-3 text-sm text-white placeholder:text-white/55 backdrop-blur-md focus:border-[#FDE047] focus:outline-none"
+                    className="w-full rounded-xl border border-white/40 bg-black/42 px-4 py-3 text-sm font-medium text-white placeholder:text-white/75 focus:border-[#FDE047] focus:bg-black/58 focus:outline-none"
                   />
 
+                  {/* Password Field with Eye Toggle */}
                   <div className="relative">
                     <input
                       id="signup-password"
@@ -843,17 +866,75 @@ export const AuthModal: React.FC = () => {
                       minLength={8}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Password (8+ characters)"
-                      className="w-full rounded-xl border border-white/25 bg-black/35 px-4 py-3 pr-11 text-sm text-white placeholder:text-white/55 backdrop-blur-md focus:border-[#FDE047] focus:outline-none"
+                      placeholder="Create password (8+ chars, Aa & 123)"
+                      className="w-full rounded-xl border border-white/40 bg-black/42 px-4 py-3 pr-11 text-sm font-medium text-white placeholder:text-white/75 focus:border-[#FDE047] focus:bg-black/58 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute inset-y-0 right-0 flex items-center px-3.5 text-white/65 hover:text-white"
+                      className="absolute inset-y-0 right-0 flex items-center px-3.5 text-white/80 hover:text-white"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
+                  </div>
+
+                  {/* Compact Real-Time Password Check (Appears smoothly as user types — symbols optional) */}
+                  {password.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-white/25 bg-black/45 px-3 py-2 text-[11px] font-semibold">
+                      <span className={passwordChecks.minLength ? 'text-emerald-300' : 'text-white/70'}>
+                        {passwordChecks.minLength ? '✓' : '○'} 8+ chars
+                      </span>
+                      <span className={passwordChecks.hasUpper ? 'text-emerald-300' : 'text-white/70'}>
+                        {passwordChecks.hasUpper ? '✓' : '○'} 1 Capital
+                      </span>
+                      <span className={passwordChecks.hasLower ? 'text-emerald-300' : 'text-white/70'}>
+                        {passwordChecks.hasLower ? '✓' : '○'} 1 Small
+                      </span>
+                      <span className={passwordChecks.hasNumber ? 'text-emerald-300' : 'text-white/70'}>
+                        {passwordChecks.hasNumber ? '✓' : '○'} 1 Number
+                      </span>
+                      <span className="text-[#FDE047]">Symbols optional</span>
+                    </div>
+                  )}
+
+                  {/* Confirm Password Field with Independent Eye Toggle */}
+                  <div className="space-y-1">
+                    <div className="relative">
+                      <input
+                        id="signup-confirm-password"
+                        type={showConfirmPassword ? 'text' : 'password'}
+                        required
+                        minLength={8}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Confirm password"
+                        className={`w-full rounded-xl border bg-black/42 px-4 py-3 pr-11 text-sm font-medium text-white placeholder:text-white/75 focus:bg-black/58 focus:outline-none ${
+                          confirmPassword.length > 0
+                            ? passwordsMatch
+                              ? 'border-emerald-400/80 focus:border-emerald-300'
+                              : 'border-rose-400/80 focus:border-rose-300'
+                            : 'border-white/40 focus:border-[#FDE047]'
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword((prev) => !prev)}
+                        aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                        className="absolute inset-y-0 right-0 flex items-center px-3.5 text-white/80 hover:text-white"
+                      >
+                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                    {confirmPassword.length > 0 && (
+                      <p
+                        className={`px-1 text-[11px] font-semibold drop-shadow-xs ${
+                          passwordsMatch ? 'text-emerald-300' : 'text-rose-300'
+                        }`}
+                      >
+                        {passwordsMatch ? '✓ Passwords match' : 'Passwords do not match yet'}
+                      </p>
+                    )}
                   </div>
 
                   {showReferralInput ? (
@@ -866,25 +947,25 @@ export const AuthModal: React.FC = () => {
                         onChange={(e) => setReferralCodeInput(e.target.value.toUpperCase())}
                         placeholder={`Invite code (+${welcomeCoins} Smart Coins)`}
                         maxLength={24}
-                        className="w-full rounded-xl border border-[#F5A800]/50 bg-black/40 pl-10 pr-4 py-2.5 text-sm font-semibold uppercase tracking-wide text-[#FDE047] placeholder:normal-case placeholder:font-normal placeholder:text-amber-100/60 backdrop-blur-md focus:border-[#FDE047] focus:outline-none"
+                        className="w-full rounded-xl border border-[#F5A800]/60 bg-black/48 pl-10 pr-4 py-2.5 text-sm font-semibold uppercase tracking-wide text-[#FDE047] placeholder:normal-case placeholder:font-normal placeholder:text-amber-100/70 focus:border-[#FDE047] focus:outline-none"
                       />
                     </div>
                   ) : (
                     <button
                       type="button"
                       onClick={() => setShowReferralInput(true)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FDE047] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FDE047] hover:underline drop-shadow-xs"
                     >
                       <Coins className="h-3.5 w-3.5" />
                       <span>Have a referral code? Unlock +{welcomeCoins} Smart Coins</span>
                     </button>
                   )}
 
-                  {errorMsg && <p className="text-xs font-medium text-rose-300">{errorMsg}</p>}
+                  {errorMsg && <p className="text-xs font-semibold text-rose-200 drop-shadow-xs">{errorMsg}</p>}
 
                   <button
                     type="submit"
-                    disabled={isBusy}
+                    disabled={isBusy || (password.length > 0 && (!passwordValid || (confirmPassword.length > 0 && !passwordsMatch)))}
                     className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#059669] to-emerald-500 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/35 transition-all hover:brightness-110 disabled:opacity-60"
                   >
                     <span>{isBusy ? 'Creating account...' : 'Create an account'}</span>
@@ -894,12 +975,13 @@ export const AuthModal: React.FC = () => {
 
               {/* Switch Sign Up <-> Sign In */}
               {authTab !== 'reset' && (
-                <p className="mt-4 text-center text-xs text-white/80">
+                <p className="mt-4 text-center text-xs font-medium text-white drop-shadow-xs">
                   {authTab === 'signup' ? 'Already have an account?' : 'New to Smart Assetz?'}{' '}
                   <button
                     type="button"
                     onClick={() => {
                       setAuthTab(authTab === 'signup' ? 'signin' : 'signup');
+                      setConfirmPassword('');
                       setErrorMsg('');
                     }}
                     className="font-bold text-[#FDE047] hover:underline"

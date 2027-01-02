@@ -134,9 +134,9 @@ export const LiveCinematicBackdrop: React.FC<LiveCinematicBackdropProps> = ({
         );
       })}
 
-      {/* Optical Frosted Veil: keeps photography vivid through glass while guaranteeing sharp legibility */}
+      {/* Optical Crystal-Clear Veil: keeps photography vivid and unblurred while keeping text sharp */}
       {variant === 'immersive' ? (
-        <div className="absolute inset-0 bg-gradient-to-b from-[#090214]/65 via-[#090214]/40 to-[#090214]/82" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/15 to-black/45" />
       ) : (
         <>
           {/* Light Mode Luminous Pearl-Lavender Glass Veil */}
